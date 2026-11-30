@@ -2,6 +2,7 @@ import { requireApiUser } from "@/lib/auth";
 import { apiError } from "@/lib/api";
 import { MAX_PHOTOS_PER_LISTING } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
+import { isListingPhotoStoragePath } from "@/lib/storage";
 import { photoMetaSchema } from "@/lib/validators";
 import { NextResponse } from "next/server";
 
@@ -30,10 +31,7 @@ export async function POST(request: Request, { params }: Params) {
     if (!storagePath || typeof storagePath !== "string") {
       return NextResponse.json({ error: "Thiếu storagePath" }, { status: 400 });
     }
-    const okPath =
-      storagePath.startsWith(`${user.id}/${id}/`) ||
-      storagePath.includes(`/listings/${user.id}/${id}/`);
-    if (!okPath) {
+    if (!isListingPhotoStoragePath(storagePath, user.id, id)) {
       return NextResponse.json({ error: "Path không hợp lệ" }, { status: 400 });
     }
 

@@ -28,6 +28,31 @@ export function blobPathname(urlOrPath: string): string {
   return urlOrPath;
 }
 
+export function isListingPhotoStoragePath(
+  urlOrPath: string,
+  userId: string,
+  listingId: string
+) {
+  const pathname = blobPathname(urlOrPath);
+  return (
+    pathname.startsWith(`listings/${userId}/${listingId}/`) &&
+    !pathname.split("/").includes("..")
+  );
+}
+
+export function pickAuthorizedStorageKeys(
+  requested: string[],
+  stored: string[]
+) {
+  const allowedExact = new Set(stored);
+  const allowedPathnames = new Set(stored.map(blobPathname));
+
+  return requested.filter(
+    (key) =>
+      allowedExact.has(key) || allowedPathnames.has(blobPathname(key))
+  );
+}
+
 export async function uploadToStorage(
   pathname: string,
   file: Buffer,
